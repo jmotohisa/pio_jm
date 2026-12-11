@@ -3,4 +3,4 @@
 mysetting.h
 **/.pio/
 **/.vscode/*
-# !**/.vscode/extensions.json
+!**/.vscode/extensions.json
