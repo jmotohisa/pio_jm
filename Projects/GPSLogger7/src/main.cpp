@@ -21,6 +21,8 @@
 
 */
 
+#define USE_TINYGPS
+
 // uncomment if use STM32F103 (blue pill) with STM32duino bootoloader
 #define STM32duino
 
@@ -101,8 +103,16 @@ uint16_t gpsYear;
 uint8_t gpsDay, gpsMonth;
 
 char strbuf[BUFSIZE];
+char strbuf2[BUFSIZE];
 char s1[BUF2SIZE];
 char filename[14];
+char utcTime[11];
+char utcDate[7];
+char statGPS[2];
+char latitude[11];
+char NS[2];
+char longtude[12];
+char WE[2];
 bool fileEnable;
 bool runMode;
 bool logFileOpened;
@@ -124,8 +134,10 @@ bool setFileName();
 void flushSD();
 void log_to_file();
 static void smartDelay(unsigned long ms);
+void configure_GP8013T();
 
 void setup() {
+  int offset;
 #ifdef DEBUG_SERIAL
   #ifdef STM32duino
   Serial.begin(115200);
@@ -640,14 +652,14 @@ int mysubstr(char *t, const char *s, int pos, unsigned int len )
 bool setFileName()
 {
   smartDelay(1000);
-  if (gps.date.isValid())
+  if (tinyGps.date.isValid())
   {
 #ifdef DEBUG_SERIAL
     Serial.println("Date for filename fixed.");
 #endif
-    gpsMonth=gps.date.month();
-    gpsYear=gps.date.year() % 100;
-    gpsDay=gps.date.day();
+    gpsMonth=tinyGps.date.month();
+    gpsYear=tinyGps.date.year() % 100;
+    gpsDay=tinyGps.date.day();
     UTCtoLT();
     sprintf(filename, "GP%02d%02d%02d.txt", gpsYear,gpsMonth,gpsDay);
     return true;
@@ -680,13 +692,13 @@ void log_to_file()
   logFile.print(gpsHour);  logFile.print(",");
   logFile.print(gpsMin);  logFile.print(",");
   logFile.print(gpsSec);  logFile.print(",");
-  sprintf(strbuf,"%lf",gps.location.lat());
+  sprintf(strbuf,"%lf",tinyGps.location.lat());
   logFile.print(strbuf);  logFile.print(",");
-  sprintf(strbuf,"%lf",gps.location.lng());
+  sprintf(strbuf,"%lf",tinyGps.location.lng());
   logFile.print(strbuf);  logFile.print(",");
-  logFile.print(gps.altitude.meters()); logFile.print(",");
-  logFile.print(gps.course.deg());logFile.print(",");
-  logFile.print(gps.speed.kmph());
+  logFile.print(tinyGps.altitude.meters()); logFile.print(",");
+  logFile.print(tinyGps.course.deg());logFile.print(",");
+  logFile.print(tinyGps.speed.kmph());
   logFile.println("");
 
 }

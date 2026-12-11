@@ -1,4 +1,4 @@
-// GPS test for M5Stack Core2
+// GPS test for M5Stack Core2 and AT6558 with TinyGPS++ library
 // Using TinyGPS++ library to read GPS data from a GPS module connected to the M5Stack Core2
 
 #include <M5Unified.h>
