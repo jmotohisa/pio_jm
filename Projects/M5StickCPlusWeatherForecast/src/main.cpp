@@ -5,6 +5,7 @@ https://gist.github.com/karakuri-musha/3feb61f238df241bb20a687f02527d50#file-02_
 
 */
 
+#include <Arduino.h>
 
 #include "SPI.h"                                                  // SPI通信制御ライブラリ
 #include <WiFi.h>                                                 // Wifi制御用ライブラリ
@@ -27,6 +28,8 @@ https://gist.github.com/karakuri-musha/3feb61f238df241bb20a687f02527d50#file-02_
 
 #include "Original_Icon_src.h"                                    // 自作アイコン画像定義ファイルの読み込み
                                                                   // ※この部分は皆さんで画像を作成してくださいね！
+
+#include "mysetting.h"                                           // ユーザー設定ファイルの読み込み
 
 // ESP32-PICO （M5StickCPlus） TFT接続GPIO
 #define TFT_CS    5                                               // SPI(CS)通信用GPIO
@@ -86,13 +89,15 @@ const String lang = "ja";                                         // 言語設�
 // 各自で準備された設定に変更してください。　ここから↓
 // ========================================================================
 Preferences preferences;
-char ssid[33];                                                    // アクセスポイント情報（SSID）の格納用 
-char password[65];                                                // アクセスポイント情報（パスワード）の格納用
+//char ssid[33];                                                    // アクセスポイント情報（SSID）の格納用 
+//char password[65];                                                // アクセスポイント情報（パスワード）の格納用
+#define ssid MY_WIFI_SSID
+#define password MY_WIFI_PW
 
 // OpenWeatherへのhttpsクエリ生成用
 const String Api_KEY  = ”Please correct it to the value that suits your environment.”;       // API-KEY（ユーザにより変わります。（皆さんで個別に入れましょう！））
-char geo_lat[20] = "35.6828";                                     // 緯度（東京以外を指定する場合は編集してください）
-char geo_lon[20] = "139.759";                                     // 経度（東京以外を指定する場合は編集してください）
+char geo_lat[20] = MY_LAT_STR;                                     // 緯度（東京以外を指定する場合は編集してください）
+char geo_lon[20] = MY_LON_STR;                                     // 経度（東京以外を指定する場合は編集してください）
 
 // OpenWeatherのルート証明書を定義                                  // OpenWeatherのルート証明署を入力してください。（皆さんで個別に入れましょう！）
 const char* ow_rootca = \                                         
