@@ -29,8 +29,6 @@ https://gist.github.com/karakuri-musha/3feb61f238df241bb20a687f02527d50#file-02_
 #include "Original_Icon_src.h"                                    // 自作アイコン画像定義ファイルの読み込み
                                                                   // ※この部分は皆さんで画像を作成してくださいね！
 
-#include "mysetting.h"                                           // ユーザー設定ファイルの読み込み
-
 // ESP32-PICO （M5StickCPlus） TFT接続GPIO
 #define TFT_CS    5                                               // SPI(CS)通信用GPIO
 #define TFT_DC    23                                              // SPI(DC)通信用GPIO
@@ -76,7 +74,8 @@ const uint16_t  TFT_Color_WHITE        = 0xFFFF;                  // 白
 
 // JSON用
 const size_t mem_cap = 2048;                                      // JSON形式データ格納用メモリサイズ
-StaticJsonDocument<mem_cap> n_jsondata;                           // JSON形式データ格納用
+// StaticJsonDocument<mem_cap> n_jsondata;                           // JSON形式データ格納用
+JsonDocument n_jsondata;
 
 // 天気ステータス格納用
 uint8_t Weather_Stats = 0;                                        // 0:初期化 1:雨 2:雪 3:注意 4:晴れ 5:曇り
@@ -88,21 +87,24 @@ const String lang = "ja";                                         // 言語設�
 // ========================================================================
 // 各自で準備された設定に変更してください。　ここから↓
 // ========================================================================
+#include "mysetting.h"                                           // ユーザー設定ファイルの読み込み
+
 Preferences preferences;
-//char ssid[33];                                                    // アクセスポイント情報（SSID）の格納用 
-//char password[65];                                                // アクセスポイント情報（パスワード）の格納用
-#define ssid MY_WIFI_SSID
-#define password MY_WIFI_PW
+char ssid[33]=MY_WIFI_SSID;                                                    // アクセスポイント情報（SSID）の格納用 
+char password[65] = MY_WIFI_PW;                                                // アクセスポイント情報（パスワード）の格納用
 
 // OpenWeatherへのhttpsクエリ生成用
-const String Api_KEY  = ”Please correct it to the value that suits your environment.”;       // API-KEY（ユーザにより変わります。（皆さんで個別に入れましょう！））
-char geo_lat[20] = MY_LAT_STR;                                     // 緯度（東京以外を指定する場合は編集してください）
-char geo_lon[20] = MY_LON_STR;                                     // 経度（東京以外を指定する場合は編集してください）
+// API-KEY（ユーザにより変わります。（皆さんで個別に入れましょう！））
+const String Api_KEY  = MY_API_KEY;
+                                     // 緯度（東京以外を指定する場合は編集してください）
+#define geo_lat MY_LAT_STR
+                                     // 経度（東京以外を指定する場合は編集してください）
+#define geo_lon MY_LON_STR
 
 // OpenWeatherのルート証明書を定義                                  // OpenWeatherのルート証明署を入力してください。（皆さんで個別に入れましょう！）
-const char* ow_rootca = \                                         
+const char* ow_rootca = \
 "-----BEGIN CERTIFICATE-----\n" \
-”Please correct it to the value that suits your environment.”
+MY_ROOTCA \
 "-----END CERTIFICATE-----\n";
 
 // ========================================================================
@@ -141,7 +143,7 @@ void time_sync(const char* ntpsrv, long gmt_offset, int daylight_offset) {
     DateStruct.Month = timeInfo.tm_mon + 1;                       // 月（0-11）を格納※1を足す
     DateStruct.Date = timeInfo.tm_mday;                           // 日を格納
     DateStruct.Year = timeInfo.tm_year + 1900;                    // 年を格納（1900年からの経過年を取得するので1900を足す）
-    M5.Rtc.SetData(&DateStruct);                                  // 日付を書き込み
+    M5.Rtc.SetDate(&DateStruct);                                  // 日付を書き込み
 
     Serial.printf("RTC %04d-%02d-%02d %02d:%02d:%02d\n",          // シリアルモニターに表示
     DateStruct.Year, DateStruct.Month, DateStruct.Date,
@@ -198,7 +200,8 @@ bool Https_GetRes(String url_str,                                 // 引数１�
   } else {                                                        // インスタンスが正常に生成できなかった場合
     Serial.println("Unable to create client");                    // シリアルモニタにエラーを出力
     return false;                                                 // 関数の戻り値として「False」を返す
-  }  
+  }
+  return true;
 }
 
 // ============================================================
@@ -209,7 +212,7 @@ void OpenWeather_get_print() {
   // 天気情報取得用URLの生成
   String url = "https://" + String(sitehost);                     // 要求先ホストの指定
   url += "/data/2.5/weather?";                                    // APIの指定
-  url += "lat=" + String(geo_lat) + "&lon=" + String(geo_lon);    // 経度、緯度の指定
+  url += "lat=" + String(geo_lat) + "&lon=" + String(geo_lon) ;    // 経度、緯度の指定
   url += "&units=metric&lang=" + lang;                            // 言語設定の指定
   url += "&appid=" + Api_KEY;                                     // APIキーの指定
   Serial.println(url);                                            // シリアルポート出力
@@ -295,7 +298,7 @@ void Clock_screen_display() {
 
   // 時刻・日付の取り出し　Extraction of time and date.
   M5.Rtc.GetTime(&RTC_TimeStruct);                                // 時間情報の取り出し　Get time information.
-  M5.Rtc.GetData(&RTC_DateStruct);                                // 日付情報の取り出し　Get date information.
+  M5.Rtc.GetDate(&RTC_DateStruct);                                // 日付情報の取り出し　Get date information.
 
   // 画面書き換え処理　Screen rewriting process.
   if (smin == RTC_TimeStruct.Minutes) {                           // 分単位の変更がかかったかどうか確認
@@ -413,10 +416,10 @@ void setup() {
 
   // パラメータ名の記述
   M5.Lcd.setTextColor(TFT_Color_WHITE, TFT_Color_BLACK);          // フォントカラーの指定
-  printEfont("天気:", 85, 41, 1);                                  // パラメータ名描画１
-  printEfont("気温:", 85, 59, 1);                                  // パラメータ名描画２
-  printEfont("気圧:", 85, 77, 1);                                  // パラメータ名描画３
-  printEfont("湿度:", 167, 59, 1);                                 // パラメータ名描画３
+  printEfont(const_cast<char*>("天気:"), 85, 41, 1);                                  // パラメータ名描画１
+  printEfont(const_cast<char*>("気温:"), 85, 59, 1);                                  // パラメータ名描画２
+  printEfont(const_cast<char*>("気圧:"), 85, 77, 1);                                  // パラメータ名描画３
+  printEfont(const_cast<char*>("湿度:"), 167, 59, 1);                                 // パラメータ名描画３
 
   // OpenWeatherからのデータ取得と描画
   OpenWeather_get_print();                                        // OpenWeatherからのデータ取得描画関数の実行
