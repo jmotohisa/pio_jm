@@ -30,7 +30,7 @@ https://gist.github.com/karakuri-musha/3feb61f238df241bb20a687f02527d50#file-02_
                                                                   // ※この部分は皆さんで画像を作成してくださいね！
 
 // ESP32-PICO （M5StickCPlus） TFT接続GPIO
-#define TFT_CS    5                                               // SPI(CS)通信用GPIO
+#define TFT_CS    5                                               // SPI(CS)通信用GPIOl
 #define TFT_DC    23                                              // SPI(DC)通信用GPIO
 #define TFT_RST   18                                              // SPI(RST)通信用GPIO
 
@@ -120,7 +120,7 @@ MY_ROOTCA \
 // 時刻同期 関数　Time synchronization function.
 // ============================================================
 void time_sync(const char* ntpsrv, long gmt_offset, int daylight_offset) {
-  
+
   // NTPサーバの時間とローカルの時刻を同期　Synchronize NTP server time to local time
   configTime(gmt_offset, daylight_offset, ntpsrv);                // NTPの設定
 
@@ -160,7 +160,7 @@ void time_sync(const char* ntpsrv, long gmt_offset, int daylight_offset) {
 // ============================================================
 bool Https_GetRes(String url_str,                                 // 引数１：要求（GET）実行先のURL（文字列）
                   String *payload) {                              // 引数２：要求結果の格納用
-  
+
   if (WiFi.status() != WL_CONNECTED)                              // Wi-Fi接続の確認
     return false;                                                 // 未接続の場合Falseを戻す
 
@@ -176,10 +176,10 @@ bool Https_GetRes(String url_str,                                 // 引数１�
       if (https.begin(*client, url_str)) {                        // HTTPS要求セット
         Serial.print("[HTTPS] GET...\n");                         // シリアルモニタに出力
         int httpCode = https.GET();                               // HTTPS要求実行
-  
+
         if (httpCode > 0) {                                       // 結果コードが0以上の場合
           Serial.printf("[HTTPS] GET... code: %d\n", httpCode);   // シリアルモニタに出力
-  
+
           if (httpCode == HTTP_CODE_OK || httpCode == HTTP_CODE_MOVED_PERMANENTLY) {  // 結果が正常出会った場合
             *payload = https.getString();                         // 要求結果を格納
             Serial.println(*payload);                             // シリアルモニタに出力
@@ -403,7 +403,7 @@ void setup() {
   tft.fillScreen(TFT_Color_BLACK);                                // 画面を黒で塗りつぶし
   tft.setCursor(30, 133);                                         // カーソル位置指定
   tft.setFont(&FreeSans9pt7b);                                    // フォント指定
-  tft.setTextSize(1);                                             // フォントサイズ指定
+w  tft.setTextSize(1);                                             // フォントサイズ指定
   tft.setTextColor(TFT_Color_WHITE);                              // フォントカラー指定
   tft.print("@KATAKURI-MUSHA");                                   // ロゴ文字の表示
 
@@ -432,7 +432,7 @@ void setup() {
 void loop() {
   M5.update();                                                    // M5状態更新　M5 status update.
   Clock_screen_display();                                         // 時計表示　Clock display.
-  delay(980);      
+  delay(980);
 
   /*
   // Wi-Fi接続の切断処理
